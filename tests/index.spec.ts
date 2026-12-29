@@ -1,7 +1,16 @@
 import {it, describe, expect} from "vitest"
+import InlineSvg from "../src";
 import {AstNode, SvgProcessor} from "../src/svg-processor";
 
 describe('InlineSvg', () => {
+  it('exports a valid string literal for CRLF, quotes and backslashes', () => {
+    const svg = "<svg>\r\n<title>Cat's C:\\temp</title>\r\n</svg>"
+    const result = InlineSvg().transform(svg, 'test.svg')
+    const literal = result?.code.slice('export default '.length) ?? ''
+    expect(JSON.parse(literal)).toContain("<title>Cat's C:\\temp</title>")
+    expect(JSON.parse(literal)).not.toMatch(/[\r\n]/)
+  })
+
   it(`not svg file`, () => {
     const html = `<title>Title here</title>`
     expect(
